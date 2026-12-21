@@ -1,0 +1,2 @@
+# Continuous score polling
+Use sportpulse.polling.poll(provider, store, league, season, interval=60, cycles=None) to refresh stored football scores. Stop with Ctrl+C. Use a longer interval when provider terms require it. Transient network failures receive bounded exponential retries; HTTP 429 is not immediately retried. This does not establish in-play score availability. External odds feeds and live HTML provider adapters are not included.
