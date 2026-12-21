@@ -15,11 +15,12 @@ async function getJSON(url) {
   return response.json();
 }
 function setLinks() {
-  for (const fmt of ["csv", "json"]) $(fmt).href = "/api/export/" + fmt + "?" + activeFilters.toString();
+  for (const fmt of ["csv", "json"]) { $(fmt).href = "/api/export/" + fmt + "?" + activeFilters.toString(); $(fmt).removeAttribute("aria-disabled"); }
 }
 async function load() {
   const seq = ++requestNumber;
   $("status").textContent = "Loading records…";
+  for (const fmt of ["csv", "json"]) { $(fmt).removeAttribute("href"); $(fmt).setAttribute("aria-disabled", "true"); }
   $("prev").disabled = $("next").disabled = true;
   try {
     const params = new URLSearchParams(activeFilters);
@@ -47,7 +48,12 @@ async function load() {
     $("prev").disabled = page <= 1; $("next").disabled = page >= last;
     setLinks();
   } catch (err) {
-    if (seq === requestNumber) $("status").textContent = "Unable to load records. " + err.message;
+    if (seq === requestNumber) {
+      $("status").textContent = "Unable to load records. " + err.message;
+      $("rows").replaceChildren();
+      for (const key of ["total","scored","unscored"]) $(key).textContent = "—";
+      $("page").textContent = "Page —";
+    }
   }
 }
 async function showHistory(f) {
@@ -73,7 +79,7 @@ async function showHistory(f) {
 $("filters").addEventListener("submit", event => {
   event.preventDefault();
   activeFilters = new URLSearchParams({q:$("q").value,source:$("source").value,score:$("score").value});
-  page = 1; setLinks(); load();
+  page = 1; load();
 });
 $("refresh").addEventListener("click",load);
 $("prev").addEventListener("click",()=>{if(page>1){page--;load();}});
