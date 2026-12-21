@@ -56,3 +56,28 @@ def test_dashboard_in_browser(dashboard_url):
             expect(page.locator("#history")).to_be_hidden()
         finally:
             browser.close()
+
+@pytest.mark.parametrize("width", [320, 390, 768])
+def test_mobile_layout_and_json_download(dashboard_url, width):
+    import json
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": width, "height": 800}, accept_downloads=True)
+            page.goto(dashboard_url)
+            expect(page.locator("#total")).to_have_text("2")
+            assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+            page.locator("#q").fill("North")
+            page.get_by_role("button", name="Apply filters").click()
+            expect(page.locator("#total")).to_have_text("1")
+            expect(page.locator("#rows")).to_contain_text("North FC")
+            with page.expect_download() as download_info:
+                page.locator("#json").click()
+            rows = json.loads(Path(download_info.value.path()).read_text())
+            assert len(rows) == 1 and rows[0]["home"] == "North FC"
+            assert rows[0]["home_score"] == 2
+            page.get_by_role("button", name="View history").click()
+            expect(page.locator("#history-status")).to_have_text("2 recorded change(s)")
+            assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        finally:
+            browser.close()
