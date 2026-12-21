@@ -10,4 +10,4 @@ jobs:
           python-version: '3.12'
       - run: pip install -e '.[dev]'
       - run: pip install -r requirements-scraping.txt
-      - run: python -m pytest -q
+      - run: python -m pytest tests -q
