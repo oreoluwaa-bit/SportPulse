@@ -1,0 +1,2 @@
+# Additional football providers
+OpenFootball: `OpenFootball().fetch('en1', 2024)` retrieves a public historical dataset. Football-Data.org: set FOOTBALL_DATA_TOKEN and use `FootballData().fetch('PL', 2024)`. Both return shared Fixture records. Provider coverage and account permissions vary. Parser tests use synthetic data; live connectivity is not yet verified. No odds or guaranteed in-play feed is included.
