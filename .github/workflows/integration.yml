@@ -21,3 +21,9 @@ jobs:
           python-version: '3.12'
       - run: pip install -e '.[dev]'
       - run: python -m pytest integration/test_live_api.py -v
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: test -n "$FOOTBALL_DATA_TOKEN"
