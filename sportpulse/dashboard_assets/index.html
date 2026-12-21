@@ -10,6 +10,7 @@
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">S</span> SportPulse</div><span class="subtle">Football data workspace</span><a class="api" href="/docs">API docs ↗</a></header>
 <main>
+<!-- DEMO_NOTICE -->
 <section class="intro"><div><p class="eyebrow">Data explorer</p><h1>Football fixtures</h1><p class="muted">Explore collected results and changes across your data providers.</p></div><button id="refresh" type="button">Refresh records</button></section>
 <div class="stats"><article><span>Matching records</span><strong id="total">—</strong></article><article><span>With scores</span><strong id="scored">—</strong></article><article><span>Without scores</span><strong id="unscored">—</strong></article></div>
 <section class="panel">
@@ -20,6 +21,6 @@
 <div class="pagination"><button id="prev" type="button" disabled>Previous</button><span id="page">Page 1</span><button id="next" type="button" disabled>Next</button></div>
 </section>
 <section id="history" class="panel history" hidden><div class="tools"><div><h2 id="history-title">Score history</h2><p class="muted">UTC observation times, not match event times.</p></div><button id="close-history" type="button">Close</button></div><p id="history-status" role="status"></p><div class="tablewrap"><table><thead><tr><th>Observed at (UTC)</th><th>Home</th><th>Score</th><th>Away</th></tr></thead><tbody id="history-rows"></tbody></table></div></section>
-<footer>SportPulse · Data collected by the Python worker. Refresh reads saved records; it does not call external providers.</footer>
+<footer>SportPulse · Data stored in SQLite. Refresh reads saved records; it does not call external providers.</footer>
 </main>
 </body></html>

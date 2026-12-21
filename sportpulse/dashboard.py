@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, Response, JSONResponse
+from fastapi.responses import FileResponse, Response, JSONResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import Settings
@@ -49,13 +49,36 @@ def csv_export(fixtures):
     return buffer.getvalue()
 
 
-def create_app(database=None):
+def create_app(database=None, public_demo=False):
     store = Store(database if database is not None else Settings.from_env().database)
     app = FastAPI(title="SportPulse", version="0.6.0", docs_url="/docs")
     app.mount("/assets", StaticFiles(directory=ASSETS), name="assets")
 
+    @app.middleware("http")
+    async def response_headers(request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    @app.get("/healthz")
+    def health():
+        # Verify the initialized local database is readable.
+        try:
+            store.fixtures()
+        except Exception:
+            raise HTTPException(503, "Database unavailable")
+        return {"status": "ok"}
+
     @app.get("/", include_in_schema=False)
     def dashboard():
+        if public_demo:
+            notice = ('<aside class="demo-notice"><strong>Historical portfolio demo</strong>'
+                      '<span>English Premier League 2024/25 · '
+                      'Source: <a href="https://github.com/openfootball/football.json">OpenFootball</a> (public domain). '
+                      'Snapshot data, not live scores. History timestamps reflect demo import time.</span></aside>')
+            return HTMLResponse((ASSETS / "index.html").read_text(encoding="utf-8").replace("<!-- DEMO_NOTICE -->", notice))
         return FileResponse(ASSETS / "index.html")
 
     @app.get("/api/fixtures")
