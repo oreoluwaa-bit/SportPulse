@@ -11,7 +11,7 @@ jobs:
       - run: pip install -e '.[dev]' -r requirements-scraping.txt
       - run: python -m playwright install --with-deps chromium
       - run: google-chrome --version
-      - run: python -m pytest integration/test_browser.py -v
+      - run: python -m pytest integration/test_browser.py integration/test_dashboard_browser.py -v
   live-api:
     runs-on: ubuntu-latest
     steps:
